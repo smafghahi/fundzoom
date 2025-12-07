@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <!-- Charts Section -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100 shadow-sm border-0">
+            <div class="card-header-custom bg-transparent pb-2">
+                <h5 class="card-title text-muted"><i class="fas fa-chart-scatter me-2"></i>پراکندگی زمانی زیان‌ها</h5>
+            </div>
+            {{ chart_timeline | safe }}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-custom h-100 shadow-sm border-0">
+            <div class="card-header-custom bg-transparent pb-2">
+                <h5 class="card-title text-muted"><i class="fas fa-chart-bar me-2"></i>صندوق‌های پرخطر</h5>
+            </div>
+            {{ chart_funds | safe }}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Worst Buys Table -->
+    <div class="col-lg-6">
+        <div class="card-custom h-100 shadow-sm border-0 p-0 overflow-hidden">
+            <div class="card-header-custom border-danger bg-danger bg-opacity-10 p-3">
+                <h5 class="card-title text-danger fw-bold m-0">
+                    <i class="fas fa-bomb me-2"></i>۴۰ خرید فاجعه‌بار (Worst Buys)
+                </h5>
+            </div>
+            <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+                <table class="table table-hover table-striped align-middle small mb-0">
+                    <thead class="table-light sticky-top" style="z-index: 5;">
+                        <tr>
+                            <th class="py-3">تاریخ</th>
+                            <th class="py-3">صندوق</th>
+                            <th class="py-3">سهم</th>
+                            <th class="py-3 text-end">زیان (M)</th>
+                            <th class="py-3 text-center">بازدهی نسبی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in worst_buys %}
+                        <tr>
+                            <td class="text-muted">{{ tx.change_date }}</td>
+                            <td>
+                                <a href="{% url 'fund_detail' %}?fund={{ tx.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">
+                                    {{ tx.fund_name }}
+                                </a>
+                            </td>
+                            <td class="fw-bold text-secondary">{{ tx.stock_name }}</td>
+                            <td class="text-end font-monospace text-danger fw-bold" dir="ltr">
+                                {{ tx.net_m|floatformat:0|intcomma }}
+                            </td>
+                            <td dir="ltr" class="text-center">
+                                <div class="d-inline-block rounded-3 px-2 py-1 small fw-bold text-dark" 
+                                     style="background-color: {{ tx.rel_color }}; min-width: 65px;">
+                                    {{ tx.pnl_relative_pct_fmt }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Worst Sells Table -->
+    <div class="col-lg-6">
+        <div class="card-custom h-100 shadow-sm border-0 p-0 overflow-hidden">
+            <div class="card-header-custom border-warning bg-warning bg-opacity-10 p-3">
+                <h5 class="card-title text-warning fw-bold m-0 text-dark">
+                    <i class="fas fa-exclamation-triangle me-2"></i>۴۰ فروش بد (Worst Sells)
+                </h5>
+                <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">(خروج زودهنگام و از دست دادن سود)</small>
+            </div>
+            <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+                <table class="table table-hover table-striped align-middle small mb-0">
+                    <thead class="table-light sticky-top" style="z-index: 5;">
+                        <tr>
+                            <th class="py-3">تاریخ</th>
+                            <th class="py-3">صندوق</th>
+                            <th class="py-3">سهم</th>
+                            <th class="py-3 text-end">زیان (M)</th> <!-- سود از دست رفته به عنوان زیان نمایش داده می‌شود -->
+                            <th class="py-3 text-center">بازدهی نسبی</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tx in worst_sells %}
+                        <tr>
+                            <td class="text-muted">{{ tx.change_date }}</td>
+                            <td>
+                                <a href="{% url 'fund_detail' %}?fund={{ tx.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">
+                                    {{ tx.fund_name }}
+                                </a>
+                            </td>
+                            <td class="fw-bold text-secondary">{{ tx.stock_name }}</td>
+                            <td class="text-end font-monospace text-danger fw-bold" dir="ltr">
+                                {{ tx.net_m|floatformat:0|intcomma }}
+                            </td>
+                            <td dir="ltr" class="text-center">
+                                <div class="d-inline-block rounded-3 px-2 py-1 small fw-bold text-dark" 
+                                     style="background-color: {{ tx.rel_color }}; min-width: 65px;">
+                                    {{ tx.pnl_relative_pct_fmt }}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

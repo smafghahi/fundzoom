@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+    <div class="row">
+        <!-- Chart -->
+        <div class="col-12 mb-4">
+            <div class="card-custom">
+                {{ chart | safe }}
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="col-12">
+            <div class="card-custom">
+                <div class="card-header-custom">
+                    <h5 class="card-title">جدول رده‌بندی عملکرد مدیران</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>رتبه</th>
+                                <th>نام صندوق</th>
+                                <th>تعداد تصمیمات</th>
+                                <th>نرخ موفقیت (Win Rate)</th>
+                                <th>میانگین بازدهی نسبی</th>
+                                <th>خالص عملکرد (M)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in ranks %}
+                            <tr>
+                                                                <td>{{ forloop.counter }}</td>
+                                <!-- لینک به صفحه جزئیات صندوق -->
+                                <td>
+                                    <a href="{% url 'fund_detail' %}?fund={{ row.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">
+                                        {{ row.fund_name }}
+                                    </a>
+                                </td>
+                                <td>{{ row.total_decisions }}</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="progress flex-grow-1" style="height: 6px;">
+                                            <div class="progress-bar {% if row.win_rate > 50 %}bg-success{% else %}bg-warning{% endif %}" 
+                                                 style="width: {{ row.win_rate }}%"></div>
+                                        </div>
+                                        <span class="small">{{ row.win_rate|floatformat:1 }}%</span>
+                                    </div>
+                                </td>
+                                <!-- بازدهی نسبی -->
+                                <td dir="ltr" class="fw-bold {% if row.avg_rel_return > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ row.avg_rel_return|floatformat:2 }}%
+                                </td>
+                                <td dir="ltr" class="{% if row.net_performance > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    {{ row.net_performance|floatformat:0|intcomma }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="guide-box">
+        <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای نظارتی</h5>
+        <p><strong>🎯 هدف:</strong> شناسایی ماهرترین مدیران بر اساس دقت و بازدهی.</p>
+        <p><strong>⚙️ شاخص:</strong> ترکیب نرخ موفقیت (دقت) و بازدهی نسبی (اثر وزنی تصمیم).</p>
+    </div>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+<div class="row">
+    <!-- فیلتر -->
+    <div class="col-12 mb-4">
+        <div class="card-custom py-3">
+            <form method="get" class="d-flex align-items-center gap-3">
+                <label class="fw-bold"><i class="fas fa-filter"></i> فیلتر صندوق:</label>
+                <select name="funds" class="form-select w-auto" multiple>
+                    {% for fund in all_funds %}
+                    <option value="{{ fund }}">{{ fund }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">اعمال</button>
+                <a href="{% url 'hhi' %}" class="btn btn-outline-secondary">حذف فیلتر</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- نمودار -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">روند زمانی شاخص تمرکز</h5>
+            </div>
+            {{ chart | safe }}
+        </div>
+    </div>
+
+    <!-- جدول -->
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">میانگین تمرکز (ریسک)</h5>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>صندوق</th>
+                            <th>میانگین HHI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in table_data %}
+                        <tr>
+                            <td class="fw-bold">{{ row.fund_name }}</td>
+                            <td class="{% if row.hhi_value > 2500 %}text-danger{% else %}text-dark{% endif %}">
+                                {{ row.hhi_value|floatformat:0 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- راهنما -->
+<div class="guide-box">
+    <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای تفسیر</h5>
+    <div class="row">
+        <div class="col-md-4"><strong>🎯 هدف:</strong> {{ guide.goal }}</div>
+        <div class="col-md-4"><strong>⚙️ روش‌شناسی:</strong> {{ guide.method }}</div>
+        <div class="col-md-4"><strong>⚖️ اهمیت:</strong> {{ guide.importance }}</div>
+    </div>
+</div>
+{% endblock %}

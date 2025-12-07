@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+    <!-- Main Title Section -->
+    <div class="text-center mb-5">
+        <h2 class="fw-bold text-dark mb-2">سامانه جامع ارزیابی عملکرد مالی و رفتاری صندوق‌های سرمایه‌گذاری</h2>
+        <p class="text-muted">پایش هوشمند، رتبه‌بندی دقیق و تحلیل عمیق تصمیمات مدیران دارایی</p>
+    </div>
+
+    <!-- Navigation Buttons Section -->
+    <div class="mb-5">
+        <div class="d-flex align-items-center mb-3">
+            <div class="bg-primary rounded-pill" style="width: 4px; height: 24px;"></div>
+            <h5 class="fw-bold text-primary m-0 ms-2">دسترسی سریع</h5>
+        </div>
+
+        <!-- Row 1: 3 Key Buttons -->
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <a href="{% url 'rankings' %}" class="card-custom p-4 text-center text-decoration-none border-primary border-top border-4 bg-white shadow-sm hover-scale transition-all d-block">
+                    <div class="mb-2"><i class="fas fa-trophy fa-2x text-primary"></i></div>
+                    <h5 class="fw-bold text-dark m-0">رتبه‌بندی عملکرد</h5>
+                    <small class="text-muted">مقایسه جامع صندوق‌ها</small>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'best_decisions' %}" class="card-custom p-4 text-center text-decoration-none border-success border-top border-4 bg-white shadow-sm hover-scale transition-all d-block">
+                    <div class="mb-2"><i class="fas fa-thumbs-up fa-2x text-success"></i></div>
+                    <h5 class="fw-bold text-dark m-0">بهترین‌ تصمیمات</h5>
+                    <small class="text-muted">شکارچیان سود بازار</small>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'worst_decisions' %}" class="card-custom p-4 text-center text-decoration-none border-danger border-top border-4 bg-white shadow-sm hover-scale transition-all d-block">
+                    <div class="mb-2"><i class="fas fa-thumbs-down fa-2x text-danger"></i></div>
+                    <h5 class="fw-bold text-dark m-0">بدترین‌ تصمیمات</h5>
+                    <small class="text-muted">تحلیل زیان‌های سنگین</small>
+                </a>
+            </div>
+        </div>
+
+        <!-- Row 2: 5 Analytical Buttons -->
+        <div class="row g-2 row-cols-1 row-cols-md-5">
+            <div class="col">
+                <a href="{% url 'turnover' %}" class="btn btn-white border w-100 py-3 fw-bold shadow-sm hover-bg-light d-flex flex-column align-items-center gap-2 h-100 justify-content-center">
+                    <i class="fas fa-sync-alt text-info fa-lg"></i>
+                    <span>استراتژی گردش</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'hhi' %}" class="btn btn-white border w-100 py-3 fw-bold shadow-sm hover-bg-light d-flex flex-column align-items-center gap-2 h-100 justify-content-center">
+                    <i class="fas fa-shield-alt text-secondary fa-lg"></i>
+                    <span>تنوع بخشی</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'leader' %}" class="btn btn-white border w-100 py-3 fw-bold shadow-sm hover-bg-light d-flex flex-column align-items-center gap-2 h-100 justify-content-center">
+                    <i class="fas fa-rocket text-primary fa-lg"></i>
+                    <span>رهبری بازار</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'shaky_hands' %}" class="btn btn-white border w-100 py-3 fw-bold shadow-sm hover-bg-light d-flex flex-column align-items-center gap-2 h-100 justify-content-center">
+                    <i class="fas fa-hand-holding-usd text-warning fa-lg"></i>
+                    <span>دست‌های لرزان</span>
+                </a>
+            </div>
+            <div class="col">
+                <a href="{% url 'similarity' %}" class="btn btn-white border w-100 py-3 fw-bold shadow-sm hover-bg-light d-flex flex-column align-items-center gap-2 h-100 justify-content-center">
+                    <i class="fas fa-project-diagram text-dark fa-lg"></i>
+                    <span>شباهت رفتاری</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="mb-4">
+        <div class="d-flex align-items-center mb-3">
+            <div class="bg-success rounded-pill" style="width: 4px; height: 24px;"></div>
+            <h5 class="fw-bold text-dark m-0 ms-2">خلاصه وضعیت بازار</h5>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row text-center mb-4">
+            <div class="col-md-3">
+                <div class="card-custom p-3 border-0 shadow-sm bg-white">
+                    <h6 class="text-muted small text-uppercase mb-2">سود کل (M)</h6>
+                    <h2 class="text-success fw-bold m-0" dir="ltr">{{ total_pnl }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-custom p-3 border-0 shadow-sm bg-white">
+                    <h6 class="text-muted small text-uppercase mb-2">حجم (M)</h6>
+                    <h2 class="text-info fw-bold m-0" dir="ltr">{{ total_vol }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-custom p-3 border-0 shadow-sm bg-white">
+                    <h6 class="text-muted small text-uppercase mb-2">تعداد</h6>
+                    <h2 class="text-warning fw-bold m-0">{{ total_count }}</h2>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card-custom p-3 border-0 shadow-sm bg-white">
+                    <h6 class="text-muted small text-uppercase mb-2">Win Rate</h6>
+                    <h2 class="text-primary fw-bold m-0" dir="ltr">{{ avg_win }}%</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="row g-4 mb-4">
+            <div class="col-lg-8"><div class="card-custom h-100 shadow-sm border-0">{{ chart_combo | safe }}</div></div>
+            <div class="col-lg-4"><div class="card-custom h-100 shadow-sm border-0">{{ chart_pnl | safe }}</div></div>
+        </div>
+
+        <!-- Charts Row 2 -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6"><div class="card-custom h-100 shadow-sm border-0">{{ chart_best_funds | safe }}</div></div>
+            <div class="col-md-6"><div class="card-custom h-100 shadow-sm border-0">{{ chart_worst_funds | safe }}</div></div>
+        </div>
+
+        <!-- Tables: Top/Bottom 15 Decisions (Modern Design) -->
+        <div class="row g-4 mb-4">
+            <!-- Top 15 -->
+            <div class="col-md-6">
+                <div class="card-custom h-100 shadow-sm border-0 p-0 overflow-hidden">
+                    <div class="card-header-custom border-success bg-transparent p-3">
+                        <h5 class="card-title text-success fw-bold m-0"><i class="fas fa-arrow-up me-2"></i>۱۵ تصمیم برتر اخیر</h5>
+                    </div>
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover table-striped align-middle small mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>تاریخ</th>
+                                    <th>نوع</th>
+                                    <th>صندوق</th>
+                                    <th>سهم</th>
+                                    <th>سود (M)</th>
+                                    <th class="text-center">نسبی</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tx in top_15_tx %}
+                                <tr>
+                                    <td class="text-muted">{{ tx.change_date }}</td>
+                                    <td>
+                                        {% if tx.change_type == 'Buy' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">خرید</span>
+                                        {% else %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">فروش</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><a href="{% url 'fund_detail' %}?fund={{ tx.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">{{ tx.fund_name }}</a></td>
+                                    <td class="fw-bold text-secondary">{{ tx.stock_name }}</td>
+                                    <td class="text-success fw-bold" dir="ltr">{{ tx.net_m|floatformat:0 }}</td>
+                                    <td dir="ltr" class="text-center">
+                                        <div class="d-inline-block rounded-3 px-2 py-1 small fw-bold text-dark" style="background-color:{{ tx.rel_color }}; min-width: 60px;">
+                                            {{ tx.pnl_relative_pct_fmt }}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom 15 -->
+            <div class="col-md-6">
+                <div class="card-custom h-100 shadow-sm border-0 p-0 overflow-hidden">
+                    <div class="card-header-custom border-danger bg-transparent p-3">
+                        <h5 class="card-title text-danger fw-bold m-0"><i class="fas fa-arrow-down me-2"></i>۱۵ تصمیم زیان‌ده اخیر</h5>
+                    </div>
+                    <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                        <table class="table table-hover table-striped align-middle small mb-0">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th>تاریخ</th>
+                                    <th>نوع</th>
+                                    <th>صندوق</th>
+                                    <th>سهم</th>
+                                    <th>زیان (M)</th>
+                                    <th class="text-center">نسبی</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for tx in bot_15_tx %}
+                                <tr>
+                                    <td class="text-muted">{{ tx.change_date }}</td>
+                                    <td>
+                                        {% if tx.change_type == 'Buy' %}
+                                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1">خرید</span>
+                                        {% else %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 px-2 py-1">فروش</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><a href="{% url 'fund_detail' %}?fund={{ tx.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">{{ tx.fund_name }}</a></td>
+                                    <td class="fw-bold text-secondary">{{ tx.stock_name }}</td>
+                                    <td class="text-danger fw-bold" dir="ltr">{{ tx.net_m|floatformat:0 }}</td>
+                                    <td dir="ltr" class="text-center">
+                                        <div class="d-inline-block rounded-3 px-2 py-1 small fw-bold text-dark" style="background-color:{{ tx.rel_color }}; min-width: 60px;">
+                                            {{ tx.pnl_relative_pct_fmt }}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

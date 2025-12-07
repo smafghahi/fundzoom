@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+
+<!-- Filters -->
+<div class="card-custom mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <!-- حفظ پارامتر سورت هنگام فیلتر -->
+            <input type="hidden" name="sort" value="{{ request.GET.sort }}">
+            
+            <div class="col-md-3">
+                <label class="form-label fw-bold text-primary">📂 انتخاب صندوق</label>
+                <select name="fund" class="form-select" onchange="this.form.submit()">
+                    {% for fund in all_funds %}
+                    <option value="{{ fund }}" {% if fund == selected_fund %}selected{% endif %}>{{ fund }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-2">
+                <label class="form-label small text-muted">نوع</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="All" {% if f_type == 'All' %}selected{% endif %}>همه</option>
+                    <option value="Buy" {% if f_type == 'Buy' %}selected{% endif %}>خرید</option>
+                    <option value="Sell" {% if f_type == 'Sell' %}selected{% endif %}>فروش</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small text-muted">سهم</label>
+                <input type="text" name="stock" class="form-control form-control-sm" value="{{ f_stock }}" placeholder="نماد...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small text-muted">بازه تاریخ</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" name="date_min" class="form-control" placeholder="14030101" value="{{ f_dmin }}">
+                    <input type="text" name="date_max" class="form-control" placeholder="14031230" value="{{ f_dmax }}">
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">اعمال فیلتر</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if no_data %}
+    <div class="alert alert-warning">تراکنشی یافت نشد.</div>
+{% else %}
+
+<!-- KPIs -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card-custom bg-white h-100 p-3">
+            <h6 class="text-muted mb-3">نرخ موفقیت (Win Rate)</h6>
+            <div class="d-flex justify-content-between align-items-end">
+                <h2 class="fw-bold mb-0 {% if fund_win_rate >= 50 %}text-success{% else %}text-danger{% endif %}">
+                    {{ fund_win_rate|floatformat:1 }}%
+                </h2>
+                <span class="badge bg-light text-dark">بازار: {{ market_avg_win|floatformat:1 }}%</span>
+            </div>
+            <div class="progress mt-3" style="height: 6px;">
+                <div class="progress-bar bg-primary" style="width: {{ fund_win_rate }}%"></div>
+                <div class="progress-bar bg-secondary opacity-25" style="width: {{ market_avg_win }}%"></div>
+            </div>
+            <small class="d-block mt-2">
+                {% if win_rate_diff > 0 %}
+                <span class="text-success fw-bold">▲ {{ win_rate_diff|floatformat:1 }}%</span> بهتر از بازار
+                {% else %}
+                <span class="text-danger fw-bold">▼ {{ win_rate_diff|floatformat:1 }}%</span> ضعیف‌تر از بازار
+                {% endif %}
+            </small>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card-custom bg-white h-100 p-3">
+            <h6 class="text-success m-0 mb-3"><i class="fas fa-trophy"></i> بهترین‌ها</h6>
+            <ul class="list-group list-group-flush small">
+                {% for trade in top_3 %}
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ trade.stock_name }} <span class="text-muted">({{ trade.change_date }})</span></span>
+                    <span class="text-success fw-bold">+{{ trade.net_m|floatformat:0 }} M</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card-custom bg-white h-100 p-3">
+            <h6 class="text-danger m-0 mb-3"><i class="fas fa-exclamation-circle"></i> بدترین‌ها</h6>
+            <ul class="list-group list-group-flush small">
+                {% for trade in bot_3 %}
+                <li class="list-group-item d-flex justify-content-between px-0">
+                    <span>{{ trade.stock_name }} <span class="text-muted">({{ trade.change_date }})</span></span>
+                    <span class="text-danger fw-bold">{{ trade.net_m|floatformat:0 }} M</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row mb-4">
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            {{ chart_bubble | safe }}
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            {{ chart_heat | safe }}
+        </div>
+    </div>
+</div>
+
+<!-- Table Header with Sort Buttons -->
+<div class="d-flex justify-content-between align-items-center mb-2 px-1">
+    <h5 class="fw-bold m-0 text-muted"><i class="fas fa-list-ul"></i> ریز تراکنش‌ها</h5>
+    <div class="btn-group btn-group-sm">
+        <span class="btn btn-light border disabled text-muted">مرتب‌سازی:</span>
+        <a href="?fund={{ selected_fund }}&sort=pnl_desc&stock={{ f_stock }}&type={{ f_type }}&date_min={{ f_dmin }}&date_max={{ f_dmax }}" class="btn btn-outline-primary">سود زیاد</a>
+        <a href="?fund={{ selected_fund }}&sort=pnl_asc&stock={{ f_stock }}&type={{ f_type }}&date_min={{ f_dmin }}&date_max={{ f_dmax }}" class="btn btn-outline-primary">سود کم</a>
+        <a href="?fund={{ selected_fund }}&sort=rel_desc&stock={{ f_stock }}&type={{ f_type }}&date_min={{ f_dmin }}&date_max={{ f_dmax }}" class="btn btn-outline-primary">نسبی</a>
+    </div>
+</div>
+
+<!-- Modern Data Table -->
+<div class="card-custom p-0 overflow-hidden mb-4">
+    <div class="table-responsive" style="max-height: 600px; overflow-y: auto;">
+        <table class="table table-hover table-striped align-middle small mb-0">
+            <thead class="table-light sticky-top" style="z-index: 5;">
+                <tr>
+                    <th>تاریخ</th>
+                    <th>نوع</th>
+                    <th>نماد</th>
+                    <th>حجم</th>
+                    <th>قیمت</th>
+                    <th>ارزش (M)</th>
+                    <th>سود/زیان (M)</th>
+                    <th class="text-center">بازدهی نسبی</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td class="text-muted">{{ tx.change_date }}</td>
+                    <td>
+                        {% if tx.change_type == 'Buy' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">خرید</span>
+                        {% else %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">فروش</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold text-dark">{{ tx.stock_name }}</td>
+                    <td>{{ tx.change_shares|intcomma }}</td>
+                    <td>{{ tx.price_at_change|intcomma }}</td>
+                    <td>{{ tx.change_value|floatformat:0|intcomma }}</td>
+                    
+                    <td class="fw-bold {% if tx.net_m > 0 %}text-success{% else %}text-danger{% endif %}" dir="ltr">
+                        {{ tx.net_m|floatformat:1 }}
+                    </td>
+                    
+                    <td dir="ltr">
+                        <div style="background-color: {{ tx.rel_color }}; border-radius: 6px; padding: 4px 8px; text-align: center; font-weight: 600; width: 80px; margin: 0 auto; color: #1f2937;">
+                            {{ tx.pnl_relative_pct_fmt }}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endif %}
+{% endblock %}

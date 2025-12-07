@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="mb-4">
+    <div class="card-custom py-3 d-flex align-items-center gap-3">
+        <span class="fw-bold ms-3">نوع معامله:</span>
+        <div class="btn-group" role="group">
+            <a href="?type=Buy" class="btn {% if current_type == 'Buy' %}btn-success{% else %}btn-outline-success{% endif %}">خرید (Buy)</a>
+            <a href="?type=Sell" class="btn {% if current_type == 'Sell' %}btn-danger{% else %}btn-outline-danger{% endif %}">فروش (Sell)</a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- بخش بهترین‌ها -->
+    <div class="col-lg-6">
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5 class="card-title text-success">🏆 15 مورد برتر (بیشترین سود)</h5>
+            </div>
+            {{ chart_top | safe }}
+        </div>
+        
+        <div class="card-custom">
+            <h5 class="mb-3">جدول 50 معامله برتر</h5>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>صندوق</th>
+                            <th>سهم</th>
+                            <th>تاریخ</th>
+                            <th>سود (M)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in top_data %}
+                        <tr>
+                            <td>{{ row.fund_name }}</td>
+                            <td>{{ row.stock_name }}</td>
+                            <td>{{ row.change_date }}</td>
+                            <td class="text-success fw-bold" dir="ltr">{{ row.net_m|floatformat:1 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- بخش بدترین‌ها -->
+    <div class="col-lg-6">
+        <div class="card-custom mb-4">
+            <div class="card-header-custom">
+                <h5 class="card-title text-danger">⚠️ 15 مورد بدتر (بیشترین زیان)</h5>
+            </div>
+            {{ chart_bot | safe }}
+        </div>
+
+        <div class="card-custom">
+            <h5 class="mb-3">جدول 50 معامله پرزیان</h5>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>صندوق</th>
+                            <th>سهم</th>
+                            <th>تاریخ</th>
+                            <th>زیان (M)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in bot_data %}
+                        <tr>
+                            <td>{{ row.fund_name }}</td>
+                            <td>{{ row.stock_name }}</td>
+                            <td>{{ row.change_date }}</td>
+                            <td class="text-danger fw-bold" dir="ltr">{{ row.net_m|floatformat:1 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="guide-box">
+    <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای تفسیر</h5>
+    <div class="row">
+        <div class="col-md-4"><strong>🎯 هدف:</strong> {{ guide.goal }}</div>
+        <div class="col-md-4"><strong>⚙️ روش‌شناسی:</strong> {{ guide.method }}</div>
+        <div class="col-md-4"><strong>⚖️ اهمیت:</strong> {{ guide.importance }}</div>
+    </div>
+</div>
+{% endblock %}

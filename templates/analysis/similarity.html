@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">نقشه حرارتی شباهت (Heatmap)</h5>
+            </div>
+            {{ chart | safe }}
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">بیشترین شباهت‌های جفتی</h5>
+            </div>
+            <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
+                <table class="table table-hover table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>صندوق A</th>
+                            <th>صندوق B</th>
+                            <th>امتیاز</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in table_data %}
+                        <tr>
+                            <td class="small">{{ row.fund_a }}</td>
+                            <td class="small">{{ row.fund_b }}</td>
+                            <td class="fw-bold text-primary">{{ row.score|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="guide-box">
+    <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای تفسیر</h5>
+    <div class="row">
+        <div class="col-md-4"><strong>🎯 هدف:</strong> {{ guide.goal }}</div>
+        <div class="col-md-4"><strong>⚙️ روش‌شناسی:</strong> {{ guide.method }}</div>
+        <div class="col-md-4"><strong>⚖️ اهمیت:</strong> {{ guide.importance }}</div>
+    </div>
+</div>
+{% endblock %}

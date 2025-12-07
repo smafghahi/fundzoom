@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block content %}
+
+<!-- Filter Section -->
+<div class="card-custom mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <!-- نگهداری مقدار سورت هنگام فیلتر کردن -->
+            <input type="hidden" name="sort" value="{{ current_sort }}">
+            
+            <div class="col-md-3">
+                <label class="form-label small text-muted">صندوق</label>
+                <select name="fund" class="form-select form-select-sm">
+                    <option value="All">همه صندوق‌ها</option>
+                    {% for fund in all_funds %}
+                    <option value="{{ fund }}" {% if f_fund == fund %}selected{% endif %}>{{ fund }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-2">
+                <label class="form-label small text-muted">نماد سهم</label>
+                <input type="text" name="stock" class="form-control form-control-sm" value="{{ f_stock }}" placeholder="جستجو...">
+            </div>
+            
+            <div class="col-md-2">
+                <label class="form-label small text-muted">نوع معامله</label>
+                <select name="type" class="form-select form-select-sm">
+                    <option value="All">همه</option>
+                    <option value="Buy" {% if f_type == 'Buy' %}selected{% endif %}>خرید</option>
+                    <option value="Sell" {% if f_type == 'Sell' %}selected{% endif %}>فروش</option>
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label class="form-label small text-muted">بازه زمانی</label>
+                <div class="input-group input-group-sm">
+                    <input type="text" name="date_min" class="form-control" placeholder="از تاریخ" value="{{ f_dmin }}">
+                    <span class="input-group-text">-</span>
+                    <input type="text" name="date_max" class="form-control" placeholder="تا تاریخ" value="{{ f_dmax }}">
+                </div>
+            </div>
+            
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-filter"></i> اعمال فیلتر
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Sort Toolbar & Info -->
+<div class="d-flex justify-content-between align-items-center mb-3 px-2">
+    <div class="text-muted small">
+        نمایش <strong>{{ transactions|length }}</strong> از <strong>{{ record_count }}</strong> معامله یافت شده
+        {% if record_count > 2000 %}(محدود شده به ۲۰۰۰ مورد اول){% endif %}
+    </div>
+    
+    <div class="btn-group btn-group-sm">
+        <span class="btn btn-light border disabled text-muted">مرتب‌سازی بر اساس بازدهی نسبی:</span>
+        <a href="?sort=rel_desc&fund={{ f_fund }}&stock={{ f_stock }}&type={{ f_type }}&date_min={{ f_dmin }}&date_max={{ f_dmax }}" 
+           class="btn {% if current_sort == 'rel_desc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+           <i class="fas fa-sort-amount-down"></i> بهترین‌ها
+        </a>
+        <a href="?sort=rel_asc&fund={{ f_fund }}&stock={{ f_stock }}&type={{ f_type }}&date_min={{ f_dmin }}&date_max={{ f_dmax }}" 
+           class="btn {% if current_sort == 'rel_asc' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+           <i class="fas fa-sort-amount-up"></i> بدترین‌ها
+        </a>
+    </div>
+</div>
+
+<!-- Data Table -->
+<div class="card-custom p-0 overflow-hidden">
+    <div class="table-responsive" style="max-height: 700px; overflow-y: auto;">
+        <table class="table table-hover table-striped align-middle small mb-0">
+            <thead class="table-light sticky-top" style="z-index: 5;">
+                <tr>
+                    <th>تاریخ</th>
+                    <th>صندوق</th>
+                    <th>نوع</th>
+                    <th>نماد</th>
+                    <th>حجم (تعداد)</th>
+                    <th>قیمت</th>
+                    <th>ارزش (M)</th>
+                    <th>سود/زیان مطلق (M)</th>
+                    <th class="text-center">بازدهی نسبی</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                <tr>
+                    <td class="text-muted">{{ tx.change_date }}</td>
+                    
+                    <!-- Fund Name Link -->
+                    <td>
+                        <a href="{% url 'fund_detail' %}?fund={{ tx.fund_name }}" class="text-decoration-none fw-bold text-dark hover-text-primary">
+                            {{ tx.fund_name }}
+                        </a>
+                    </td>
+                    
+                    <td>
+                        {% if tx.change_type == 'Buy' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">خرید</span>
+                        {% else %}
+                        <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">فروش</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold">{{ tx.stock_name }}</td>
+                    <td>{{ tx.change_shares|intcomma }}</td>
+                    <td>{{ tx.price_at_change|intcomma }}</td>
+                    <td>{{ tx.change_value|floatformat:0|intcomma }}</td>
+                    
+                    <!-- سود مطلق -->
+                    <td class="fw-bold {% if tx.net_m > 0 %}text-success{% else %}text-danger{% endif %}" dir="ltr">
+                        {{ tx.net_m|floatformat:1 }}
+                    </td>
+                    
+                    <!-- سود نسبی (رنگی) -->
+                    <td dir="ltr">
+                        <div style="background-color: {{ tx.rel_color }}; border-radius: 6px; padding: 4px 8px; text-align: center; font-weight: 600; width: 100px; margin: 0 auto; color: #1f2937;">
+                            {{ tx.pnl_relative_pct_fmt }}
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="9" class="text-center py-5 text-muted">
+                        <i class="fas fa-search fa-3x mb-3 d-block opacity-50"></i>
+                        داده‌ای با این مشخصات یافت نشد.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Guide -->
+<div class="guide-box mt-4">
+    <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای نظارتی</h5>
+    <div class="row">
+        <div class="col-md-4">
+            <strong>🎯 هدف:</strong> دسترسی خام و فیلتر شده به تمام تصمیمات معاملاتی ثبت شده در سامانه.
+        </div>
+        <div class="col-md-4">
+            <strong>⚙️ کاربرد:</strong> 
+            پیدا کردن الگوهای خاص (مثلاً تمام خریدهای سهم X در ماه گذشته) و بررسی عملکرد نسبی آن‌ها.
+        </div>
+        <div class="col-md-4">
+            <strong>⚖️ بازدهی نسبی:</strong> 
+            نشان می‌دهد که این تصمیم چه درصدی به کل ارزش دارایی‌های صندوق در آن لحظه اضافه یا کم کرده است.
+        </div>
+    </div>
+</div>
+
+{% endblock %}

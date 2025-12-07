@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FundBoard v2.1{% endblock %}</title>
+    
+    <!-- Vazirmatn Font -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    
+    <!-- Bootstrap 5 RTL -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Plotly -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #64748b;
+            --bg-color: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #94a3b8;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 80px;
+            --header-height: 70px;
+        }
+
+        body.dark-mode {
+            --bg-color: #0f172a;
+            --sidebar-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --primary-light: #1e293b;
+        }
+        
+        body.dark-mode .card-custom {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #f1f5f9;
+        }
+        
+        body.dark-mode .table-custom th {
+            background-color: #334155;
+            color: #f1f5f9;
+            border-color: #475569;
+        }
+        
+        body.dark-mode .table-hover tbody tr:hover {
+            color: #f1f5f9;
+            background-color: #334155;
+        }
+
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color 0.3s ease;
+        }
+
+        /* --- Sidebar Styling --- */
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            right: 0;
+            background-color: var(--sidebar-bg);
+            border-left: 1px solid #e2e8f0;
+            z-index: 1000;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-sm);
+            transition: width 0.3s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+
+        .sidebar.collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        .sidebar.collapsed .brand-text, 
+        .sidebar.collapsed .nav-text, 
+        .sidebar.collapsed .menu-category {
+            display: none;
+        }
+        
+        .sidebar.collapsed .brand-logo {
+            justify-content: center;
+            padding: 0;
+        }
+        
+        .sidebar.collapsed .nav-link {
+            justify-content: center;
+            padding: 12px 0;
+        }
+        
+        .sidebar.collapsed .nav-link i {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--primary-color);
+            margin-bottom: 2.5rem;
+            padding: 0 0.5rem;
+            white-space: nowrap;
+        }
+
+        .menu-category {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.8rem;
+            padding-right: 1rem;
+            margin-top: 1rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            color: var(--secondary-color);
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            margin-bottom: 4px;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+            transform: translateX(-3px);
+        }
+
+        .nav-link.active {
+            background-color: #eef2ff;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .nav-link i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        /* --- Main Content Area --- */
+        .main-wrapper {
+            margin-right: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: margin-right 0.3s ease;
+        }
+        
+        .main-wrapper.expanded {
+            margin-right: var(--sidebar-collapsed-width);
+        }
+
+        /* --- Top Header --- */
+        .top-header {
+            height: var(--header-height);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            background-color: var(--bg-color);
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            transition: background-color 0.3s ease;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+            color: var(--text-muted);
+            font-size: 1.4rem;
+        }
+
+        /* --- Global Card Styles --- */
+        .card-custom {
+            background-color: var(--sidebar-bg);
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: var(--shadow-md);
+            height: 100%;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-header-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+        
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        /* --- Content Container --- */
+        .content-container {
+            padding: 1.5rem 2rem 3rem 2rem;
+        }
+
+        /* --- Guide Box --- */
+        .guide-box {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+            border: 1px solid #dbeafe;
+            border-right: 4px solid var(--primary-color);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { right: -280px; }
+            .main-wrapper { margin-right: 0; }
+            .sidebar.active { right: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="brand-logo">
+            <i class="fas fa-layer-group fa-lg"></i>
+            <span class="brand-text">FundBoard v2.1</span>
+        </div>
+        
+        <div class="nav-group">
+            <div class="menu-category">داشبورد اصلی</div>
+            <a href="{% url 'home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}" title="نمای کلی">
+                <i class="fas fa-home"></i><span class="nav-text">نمای کلی</span>
+            </a>
+            <a href="{% url 'rankings' %}" class="nav-link {% if request.resolver_match.url_name == 'rankings' %}active{% endif %}" title="رتبه‌بندی عملکرد">
+                <i class="fas fa-trophy"></i><span class="nav-text">رتبه‌بندی عملکرد</span>
+            </a>
+            <a href="{% url 'best_decisions' %}" class="nav-link {% if request.resolver_match.url_name == 'best_decisions' %}active{% endif %}" title="بهترین‌ها">
+                <i class="fas fa-thumbs-up text-success"></i><span class="nav-text">بهترین‌ها</span>
+            </a>
+            <a href="{% url 'worst_decisions' %}" class="nav-link {% if request.resolver_match.url_name == 'worst_decisions' %}active{% endif %}" title="بدترین‌ها">
+                <i class="fas fa-thumbs-down text-danger"></i><span class="nav-text">بدترین‌ها</span>
+            </a>
+            <a href="{% url 'fund_detail' %}" class="nav-link {% if request.resolver_match.url_name == 'fund_detail' %}active{% endif %}" title="کارنامه صندوق">
+                <i class="fas fa-id-card"></i><span class="nav-text">کارنامه صندوق</span>
+            </a>
+            <a href="{% url 'all_transactions' %}" class="nav-link {% if request.resolver_match.url_name == 'all_transactions' %}active{% endif %}" title="فهرست جامع معاملات">
+            <i class="fas fa-list-ul"></i><span class="nav-text">فهرست معاملات</span>
+            </a>
+        </div>
+
+        <div class="nav-group">
+            <div class="menu-category">تحلیل هوشمند (AI)</div>
+            <a href="{% url 'turnover' %}" class="nav-link {% if request.resolver_match.url_name == 'turnover' %}active{% endif %}" title="استراتژی گردش">
+                <i class="fas fa-sync-alt"></i><span class="nav-text">استراتژی گردش</span>
+            </a>
+            <a href="{% url 'hhi' %}" class="nav-link {% if request.resolver_match.url_name == 'hhi' %}active{% endif %}" title="تنوع بخشی">
+                <i class="fas fa-shield-alt"></i><span class="nav-text"> تنوع بخشی</span>
+            </a>
+            <a href="{% url 'leader' %}" class="nav-link {% if request.resolver_match.url_name == 'leader' %}active{% endif %}" title="رهبری بازار">
+                <i class="fas fa-rocket"></i><span class="nav-text">رهبری بازار</span>
+            </a>
+            <a href="{% url 'shaky_hands' %}" class="nav-link {% if request.resolver_match.url_name == 'shaky_hands' %}active{% endif %}" title="دست‌های لرزان">
+                <i class="fas fa-hand-holding-usd"></i><span class="nav-text">دست‌های لرزان</span>
+            </a>
+            <a href="{% url 'similarity' %}" class="nav-link {% if request.resolver_match.url_name == 'similarity' %}active{% endif %}" title="شباهت رفتاری">
+                <i class="fas fa-project-diagram"></i><span class="nav-text">شباهت رفتاری</span>
+            </a>
+        </div>
+
+        
+        <div class="mt-auto">
+            <div class="p-3 bg-light rounded-3 border">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success rounded-circle p-1"></span>
+                    <span class="fw-bold text-success small">سیستم آنلاین</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Wrapper -->
+    <div class="main-wrapper" id="mainWrapper">
+        <!-- Top Header -->
+        <header class="top-header">
+            <div class="d-flex align-items-center gap-3">
+                <i class="fas fa-bars toggle-btn" onclick="toggleSidebar()"></i>
+                <h4 class="m-0 fw-bold">{{ page_title }}</h4>
+            </div>
+            
+            <div class="d-flex align-items-center gap-3">
+                <!-- Export Button -->
+                {% if export_type %}
+                <a href="{% url 'export_data' export_type %}{{ export_params }}" class="btn btn-light rounded-circle shadow-sm text-success" title="دانلود اکسل این صفحه">
+                    <i class="fas fa-file-excel"></i>
+                </a>
+                {% endif %}
+
+                <!-- Settings Button -->
+                <button class="btn btn-light rounded-circle shadow-sm" data-bs-toggle="modal" data-bs-target="#settingsModal" title="تنظیمات">
+                    <i class="fas fa-cog"></i>
+                </button>
+                
+                <!-- Dark Mode -->
+                <button class="btn btn-light rounded-circle shadow-sm" onclick="toggleDarkMode()" title="تغییر تم">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <div class="d-flex align-items-center gap-2 bg-white rounded-pill px-3 py-1 border shadow-sm">
+                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">MA</div>
+                    <span class="small fw-bold text-dark">مدیر سیستم</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dynamic Content -->
+        <div class="content-container">
+            {% block content %}
+            {% endblock %}
+        </div>
+    </div>
+
+        <!-- Settings Modal -->
+    <div class="modal fade" id="settingsModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">تنظیمات داشبورد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    
+                    <!-- 1. Fund Type Filter (Checkboxes) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold text-primary mb-3">🎯 فیلتر نوع صندوق</label>
+                        <div class="d-flex flex-column gap-2" id="fundTypeContainer">
+                            <!-- گزینه همه -->
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" value="All" id="type_All" onchange="toggleAllTypes(this)">
+                                <label class="form-check-label fw-bold" for="type_All">همه انواع</label>
+                            </div>
+                            <hr class="my-2 opacity-25">
+                            <!-- لیست انواع -->
+                            {% for ftype in all_fund_types %}
+                            <div class="form-check">
+                                <input class="form-check-input type-checkbox" type="checkbox" value="{{ ftype }}" id="type_{{ forloop.counter }}">
+                                <label class="form-check-label" for="type_{{ forloop.counter }}">{{ ftype }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <hr class="text-muted opacity-25">
+
+                    <!-- 2. Grand Total Switch -->
+                    <div class="form-check form-switch mt-3">
+                        <input class="form-check-input" type="checkbox" id="grandTotalSwitch">
+                        <label class="form-check-label" for="grandTotalSwitch">نمایش «مجموع کل» (Grand Total)</label>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="saveSettings()">
+                        <i class="fas fa-check me-2"></i>ذخیره و اعمال
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); document.getElementById('mainWrapper').classList.toggle('expanded'); }
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', document.body.classList.contains('dark-mode') ? 'dark' : 'light'); }
+        
+        function toggleAllTypes(source) {
+            const checkboxes = document.querySelectorAll('.type-checkbox');
+            checkboxes.forEach(cb => cb.checked = source.checked);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() { 
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+            if (getCookie('show_grand_total') === 'true') document.getElementById('grandTotalSwitch').checked = true;
+            
+            // Load Fund Types
+            const savedTypes = JSON.parse(decodeURIComponent(getCookie('filter_fund_types') || '[]'));
+            if (savedTypes.length > 0) {
+                if (savedTypes.includes('All')) {
+                    document.getElementById('type_All').checked = true;
+                    document.querySelectorAll('.type-checkbox').forEach(cb => cb.checked = true);
+                } else {
+                    savedTypes.forEach(t => {
+                        const el = document.querySelector(`.type-checkbox[value="${t}"]`);
+                        if(el) el.checked = true;
+                    });
+                }
+            } else {
+                // Default: Select All if no cookie
+                document.getElementById('type_All').checked = true;
+                document.querySelectorAll('.type-checkbox').forEach(cb => cb.checked = true);
+            }
+        });
+
+        function saveSettings() {
+            // Save Grand Total
+            setCookie('show_grand_total', document.getElementById('grandTotalSwitch').checked, 30);
+            
+            // Save Fund Types
+            const allChecked = document.getElementById('type_All').checked;
+            let selectedTypes = [];
+            
+            if (allChecked) {
+                selectedTypes = ['All']; // Flag for all
+            } else {
+                document.querySelectorAll('.type-checkbox:checked').forEach(cb => {
+                    selectedTypes.push(cb.value);
+                });
+            }
+            
+            setCookie('filter_fund_types', encodeURIComponent(JSON.stringify(selectedTypes)), 30);
+            location.reload();
+        }
+        
+        function setCookie(n, v, d) { var e=""; if(d){var dt=new Date();dt.setTime(dt.getTime()+(d*24*60*60*1000));e="; expires="+dt.toUTCString();} document.cookie=n+"="+(v||"")+e+"; path=/"; }
+        function getCookie(n) { var ne=n+"="; var ca=document.cookie.split(';'); for(var i=0;i<ca.length;i++) { var c=ca[i]; while(c.charAt(0)==' ') c=c.substring(1,c.length); if(c.indexOf(ne)==0) return c.substring(ne.length,c.length); } return null; }
+    </script>
+    
+    <script>
+        // Toggle Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            document.getElementById('mainWrapper').classList.toggle('expanded');
+        }
+
+        // Toggle Dark Mode
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        }
+
+        // Initialize Settings & Theme
+        document.addEventListener("DOMContentLoaded", function() {
+            // Apply Theme
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+            }
+            
+            // Apply Grand Total Switch from Cookie
+            const showTotal = getCookie('show_grand_total') === 'true';
+            const switchEl = document.getElementById('grandTotalSwitch');
+            if(switchEl) switchEl.checked = showTotal;
+        });
+
+        // Save Settings to Cookie
+        function saveSettings() {
+            const isChecked = document.getElementById('grandTotalSwitch').checked;
+            setCookie('show_grand_total', isChecked, 30); // 30 days
+            location.reload(); // Refresh to apply changes
+        }
+
+        // Cookie Utilities
+        function setCookie(name, value, days) {
+            var expires = "";
+            if (days) {
+                var date = new Date();
+                date.setTime(date.getTime() + (days*24*60*60*1000));
+                expires = "; expires=" + date.toUTCString();
+            }
+            document.cookie = name + "=" + (value || "")  + expires + "; path=/";
+        }
+        function getCookie(name) {
+            var nameEQ = name + "=";
+            var ca = document.cookie.split(';');
+            for(var i=0;i < ca.length;i++) {
+                var c = ca[i];
+                while (c.charAt(0)==' ') c = c.substring(1,c.length);
+                if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+            }
+            return null;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <!-- بخش فیلتر (سمت چپ یا بالا) -->
+    <div class="col-12 mb-4">
+        <div class="card-custom py-3">
+            <form method="get" class="d-flex align-items-center gap-3">
+                <label class="fw-bold"><i class="fas fa-filter"></i> فیلتر صندوق:</label>
+                <select name="funds" class="form-select w-auto" multiple>
+                    {% for fund in all_funds %}
+                    <option value="{{ fund }}">{{ fund }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-primary">اعمال</button>
+                <a href="{% url 'turnover' %}" class="btn btn-outline-secondary">حذف فیلتر</a>
+            </form>
+        </div>
+    </div>
+
+    <!-- نمودار اصلی -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">نمودار پراکندگی (Scatter Plot)</h5>
+            </div>
+            <div class="chart-container">
+                {{ chart | safe }}
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول داده‌ها -->
+    <div class="col-lg-4">
+        <div class="card-custom h-100">
+            <div class="card-header-custom">
+                <h5 class="card-title">رده‌بندی گردش</h5>
+            </div>
+            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                <table class="table table-hover table-custom align-middle">
+                    <thead>
+                        <tr>
+                            <th>صندوق</th>
+                            <th>گردش</th>
+                            <th>سود (M)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in table_data %}
+                        <tr>
+                            <td class="fw-bold text-dark">{{ row.fund_name }}</td>
+                            <td>{{ row.turnover_rate|floatformat:2 }}</td>
+                            <td class="{% if row.net_m > 0 %}text-success{% else %}text-danger{% endif %}" dir="ltr">
+                                {{ row.net_m|floatformat:0 }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- باکس راهنما -->
+<div class="guide-box">
+    <h5 class="fw-bold mb-3"><i class="fas fa-book-open"></i> راهنمای تفسیر</h5>
+    <div class="row">
+        <div class="col-md-4">
+            <strong>🎯 هدف:</strong> {{ guide.goal }}
+        </div>
+        <div class="col-md-4">
+            <strong>⚙️ روش‌شناسی:</strong> {{ guide.method }}
+        </div>
+        <div class="col-md-4">
+            <strong>⚖️ اهمیت:</strong> {{ guide.importance }}
+        </div>
+    </div>
+</div>
+{% endblock %}
